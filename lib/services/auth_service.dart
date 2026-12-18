@@ -33,6 +33,9 @@ class AuthService {
     required String identifier,
     required String password,
   }) async {
+    if (AppConstants.useDemoMode) {
+      return _demoLogin(identifier: identifier, password: password);
+    }
     try {
       final http.Response response = await http
           .post(
@@ -86,6 +89,34 @@ class AuthService {
       );
     } on FormatException {
       return const AuthResult.failure('Respons server tidak valid.');
+    } catch (_) {
+      return const AuthResult.failure('Terjadi kesalahan. Silakan coba lagi.');
+    }
+  }
+
+  static Future<AuthResult> _demoLogin({
+    required String identifier,
+    required String password,
+  }) async {
+    final String input = identifier.trim().toLowerCase();
+    final bool matches =
+        (input == AppConstants.demoIdentifier || input == 'demo') &&
+        password == AppConstants.demoPassword;
+    if (!matches) {
+      return const AuthResult.failure('Email/username atau password salah.');
+    }
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final bool saved = await prefs.setString(
+        _tokenKey,
+        AppConstants.demoToken,
+      );
+      if (!saved) {
+        return const AuthResult.failure(
+          'Gagal menyimpan sesi login. Silakan coba lagi.',
+        );
+      }
+      return const AuthResult.success();
     } catch (_) {
       return const AuthResult.failure('Terjadi kesalahan. Silakan coba lagi.');
     }

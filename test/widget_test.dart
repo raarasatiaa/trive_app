@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trive_app/main.dart';
+import 'package:trive_app/utils/constants.dart';
 
 import 'fake_api.dart';
 
@@ -12,6 +13,10 @@ Future<void> _useSmallScreen(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() {
+    AppConstants.useDemoMode = false;
+  });
+
   testWidgets('halaman login Trive tampil saat belum ada sesi', (
     WidgetTester tester,
   ) async {

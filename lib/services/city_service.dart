@@ -6,6 +6,7 @@ import '../models/city.dart';
 import '../utils/constants.dart';
 import 'api_helpers.dart';
 import 'auth_service.dart';
+import 'demo_store.dart';
 
 /// Layanan CRUD untuk resource kota.
 class CityService {
@@ -13,6 +14,10 @@ class CityService {
 
   /// GET daftar kota.
   static Future<List<City>> getCities() async {
+    if (AppConstants.useDemoMode) {
+      final List<Map<String, dynamic>> items = await DemoStore.getCities();
+      return items.map(City.fromJson).toList();
+    }
     final Map<String, String> headers = await AuthService.getAuthHeaders();
     final http.Response response = await sendRequest(
       () => http.get(Uri.parse(AppConstants.citiesEndpoint), headers: headers),
@@ -28,6 +33,9 @@ class CityService {
 
   /// GET detail kota berdasarkan [id].
   static Future<City> getCity(int id) async {
+    if (AppConstants.useDemoMode) {
+      return City.fromJson(await DemoStore.getCity(id));
+    }
     final Map<String, String> headers = await AuthService.getAuthHeaders();
     final http.Response response = await sendRequest(
       () => http.get(
@@ -46,8 +54,12 @@ class CityService {
 
   /// POST kota baru.
   static Future<void> createCity(City city) async {
-    final Map<String, String> headers = await _jsonHeaders();
     final Map<String, dynamic> payload = city.toJson()..remove('id');
+    if (AppConstants.useDemoMode) {
+      await DemoStore.createCity(payload);
+      return;
+    }
+    final Map<String, String> headers = await _jsonHeaders();
     final http.Response response = await sendRequest(
       () => http.post(
         Uri.parse(AppConstants.citiesEndpoint),
@@ -61,8 +73,12 @@ class CityService {
 
   /// PUT kota yang sudah ada.
   static Future<void> updateCity(City city) async {
-    final Map<String, String> headers = await _jsonHeaders();
     final Map<String, dynamic> payload = city.toJson()..remove('id');
+    if (AppConstants.useDemoMode) {
+      await DemoStore.updateCity(city.id, payload);
+      return;
+    }
+    final Map<String, String> headers = await _jsonHeaders();
     final http.Response response = await sendRequest(
       () => http.put(
         Uri.parse('${AppConstants.citiesEndpoint}/${city.id}'),
@@ -76,6 +92,10 @@ class CityService {
 
   /// DELETE kota berdasarkan [id].
   static Future<void> deleteCity(int id) async {
+    if (AppConstants.useDemoMode) {
+      await DemoStore.deleteCity(id);
+      return;
+    }
     final Map<String, String> headers = await AuthService.getAuthHeaders();
     final http.Response response = await sendRequest(
       () => http.delete(

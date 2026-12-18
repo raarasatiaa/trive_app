@@ -125,7 +125,72 @@ class _LoginScreenState extends State<LoginScreen> {
                   });
                 },
                 onSubmit: _submitLogin,
+                onFillDemo: () {
+                  _identifierController.text = AppConstants.demoIdentifier;
+                  _passwordController.text = AppConstants.demoPassword;
+                },
               ),
+      ),
+    );
+  }
+}
+
+class _DemoHintCard extends StatelessWidget {
+  const _DemoHintCard({required this.onFillDemo});
+
+  final VoidCallback onFillDemo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Row(
+            children: <Widget>[
+              Icon(
+                Icons.info_outline_rounded,
+                size: 18,
+                color: AppColors.primaryDark,
+              ),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Mode demo',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Email: ${AppConstants.demoIdentifier}\nPassword: ${AppConstants.demoPassword}',
+            style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: onFillDemo,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primaryDark,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Isi otomatis'),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -196,6 +261,7 @@ class _LoginForm extends StatelessWidget {
     required this.obscurePassword,
     required this.onTogglePassword,
     required this.onSubmit,
+    required this.onFillDemo,
   });
 
   final GlobalKey<FormState> formKey;
@@ -205,6 +271,7 @@ class _LoginForm extends StatelessWidget {
   final bool obscurePassword;
   final VoidCallback onTogglePassword;
   final VoidCallback onSubmit;
+  final VoidCallback onFillDemo;
 
   @override
   Widget build(BuildContext context) {
@@ -277,6 +344,10 @@ class _LoginForm extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
+                    if (AppConstants.useDemoMode) ...<Widget>[
+                      const SizedBox(height: 20),
+                      _DemoHintCard(onFillDemo: onFillDemo),
+                    ],
                     const SizedBox(height: 28),
                     Form(
                       key: formKey,

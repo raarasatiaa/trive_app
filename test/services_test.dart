@@ -10,7 +10,10 @@ import 'package:trive_app/models/destination.dart';
 import 'package:trive_app/services/api_exception.dart';
 import 'package:trive_app/services/category_service.dart';
 import 'package:trive_app/services/city_service.dart';
+import 'package:trive_app/services/auth_service.dart';
+import 'package:trive_app/services/demo_store.dart';
 import 'package:trive_app/services/destination_service.dart';
+import 'package:trive_app/utils/constants.dart';
 
 import 'fake_api.dart';
 
@@ -18,6 +21,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    AppConstants.useDemoMode = false;
+    DemoStore.reset();
     SharedPreferences.setMockInitialValues(<String, Object>{
       'auth_token': 'mock-token',
     });
@@ -274,4 +279,66 @@ void main() {
       }, () => errorClient);
     },
   );
+
+  test('mode demo: login akun contoh dan CRUD katalog tanpa HTTP', () async {
+    AppConstants.useDemoMode = true;
+    DemoStore.reset();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+
+    final AuthResult wrong = await AuthService.login(
+      identifier: 'demo@trive.id',
+      password: 'salah123',
+    );
+    expect(wrong.success, isFalse);
+
+    final AuthResult ok = await AuthService.login(
+      identifier: 'demo@trive.id',
+      password: 'password123',
+    );
+    expect(ok.success, isTrue);
+    expect(await AuthService.isLoggedIn(), isTrue);
+
+    final List<Destination> before = await DestinationService.getDestinations();
+    expect(before, isNotEmpty);
+
+    await DestinationService.createDestination(
+      const Destination(
+        id: 0,
+        name: 'Raja Ampat',
+        location: 'Papua Barat',
+        ticketPrice: 100000,
+        description: 'Kepulauan indah.',
+        categoryId: 1,
+        cityId: 1,
+      ),
+    );
+    final List<Destination> after = await DestinationService.getDestinations();
+    expect(after, hasLength(before.length + 1));
+    final Destination created = after.last;
+    expect(created.name, 'Raja Ampat');
+
+    await DestinationService.updateDestination(
+      Destination(
+        id: created.id,
+        name: 'Raja Ampat Barat',
+        location: 'Papua Barat',
+        ticketPrice: 100000,
+        description: 'Kepulauan indah.',
+        categoryId: 1,
+        cityId: 1,
+      ),
+    );
+    final Destination updated = await DestinationService.getDestination(
+      created.id,
+    );
+    expect(updated.name, 'Raja Ampat Barat');
+
+    await DestinationService.deleteDestination(created.id);
+    expect(
+      (await DestinationService.getDestinations()).any(
+        (Destination item) => item.id == created.id,
+      ),
+      isFalse,
+    );
+  });
 }

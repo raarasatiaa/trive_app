@@ -7,6 +7,15 @@ class AppConstants {
   /// Alamat dasar REST API. Ganti dengan URL backend saat tersedia.
   static const String baseUrl = 'https://api.example.com/api';
 
+  /// Mode demo: login dan data katalog memakai penyimpanan lokal.
+  /// Ubah ke `false` saat backend asli sudah tersedia.
+  static bool useDemoMode = true;
+
+  /// Akun contoh untuk mode demo.
+  static const String demoIdentifier = 'demo@trive.id';
+  static const String demoPassword = 'password123';
+  static const String demoToken = 'demo-token';
+
   /// Tagline aplikasi.
   static const String appTagline = 'Plan your trip, live the travel.';
 

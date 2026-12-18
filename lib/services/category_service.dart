@@ -6,6 +6,7 @@ import '../models/category.dart';
 import '../utils/constants.dart';
 import 'api_helpers.dart';
 import 'auth_service.dart';
+import 'demo_store.dart';
 
 /// Layanan CRUD untuk resource kategori.
 class CategoryService {
@@ -13,6 +14,10 @@ class CategoryService {
 
   /// GET daftar kategori.
   static Future<List<Category>> getCategories() async {
+    if (AppConstants.useDemoMode) {
+      final List<Map<String, dynamic>> items = await DemoStore.getCategories();
+      return items.map(Category.fromJson).toList();
+    }
     final Map<String, String> headers = await AuthService.getAuthHeaders();
     final http.Response response = await sendRequest(
       () => http.get(
@@ -31,6 +36,9 @@ class CategoryService {
 
   /// GET detail kategori berdasarkan [id].
   static Future<Category> getCategory(int id) async {
+    if (AppConstants.useDemoMode) {
+      return Category.fromJson(await DemoStore.getCategory(id));
+    }
     final Map<String, String> headers = await AuthService.getAuthHeaders();
     final http.Response response = await sendRequest(
       () => http.get(
@@ -49,8 +57,12 @@ class CategoryService {
 
   /// POST kategori baru.
   static Future<void> createCategory(Category category) async {
-    final Map<String, String> headers = await _jsonHeaders();
     final Map<String, dynamic> payload = category.toJson()..remove('id');
+    if (AppConstants.useDemoMode) {
+      await DemoStore.createCategory(payload);
+      return;
+    }
+    final Map<String, String> headers = await _jsonHeaders();
     final http.Response response = await sendRequest(
       () => http.post(
         Uri.parse(AppConstants.categoriesEndpoint),
@@ -64,8 +76,12 @@ class CategoryService {
 
   /// PUT kategori yang sudah ada.
   static Future<void> updateCategory(Category category) async {
-    final Map<String, String> headers = await _jsonHeaders();
     final Map<String, dynamic> payload = category.toJson()..remove('id');
+    if (AppConstants.useDemoMode) {
+      await DemoStore.updateCategory(category.id, payload);
+      return;
+    }
+    final Map<String, String> headers = await _jsonHeaders();
     final http.Response response = await sendRequest(
       () => http.put(
         Uri.parse('${AppConstants.categoriesEndpoint}/${category.id}'),
@@ -79,6 +95,10 @@ class CategoryService {
 
   /// DELETE kategori berdasarkan [id].
   static Future<void> deleteCategory(int id) async {
+    if (AppConstants.useDemoMode) {
+      await DemoStore.deleteCategory(id);
+      return;
+    }
     final Map<String, String> headers = await AuthService.getAuthHeaders();
     final http.Response response = await sendRequest(
       () => http.delete(
