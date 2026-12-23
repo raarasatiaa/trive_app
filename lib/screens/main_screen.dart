@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import '../utils/constants.dart';
+import 'budget_screen.dart';
 import 'explore_screen.dart';
 
 /// Layar utama dengan empat tab: Explore, Trip, Budget, dan Profile.
@@ -137,7 +138,7 @@ class _MainScreenState extends State<MainScreen> {
           children: <Widget>[
             const ExploreScreen(),
             _PlaceholderTab(tab: _tabs[1]),
-            _PlaceholderTab(tab: _tabs[2]),
+            const BudgetScreen(),
             _ProfileTab(onLogout: _confirmLogout),
           ],
         ),

@@ -9,14 +9,23 @@ class FakeApi {
     List<Map<String, dynamic>>? destinations,
     List<Map<String, dynamic>>? categories,
     List<Map<String, dynamic>>? cities,
+    List<Map<String, dynamic>>? packingLists,
+    List<Map<String, dynamic>>? expenses,
+    List<Map<String, dynamic>>? budgets,
     this.expectedToken = 'mock-token',
   }) : destinations = destinations ?? _seedDestinations(),
        categories = categories ?? _seedCategories(),
-       cities = cities ?? _seedCities();
+       cities = cities ?? _seedCities(),
+       packingLists = packingLists ?? _seedPackingLists(),
+       expenses = expenses ?? _seedExpenses(),
+       budgets = budgets ?? _seedBudgets();
 
   final List<Map<String, dynamic>> destinations;
   final List<Map<String, dynamic>> categories;
   final List<Map<String, dynamic>> cities;
+  final List<Map<String, dynamic>> packingLists;
+  final List<Map<String, dynamic>> expenses;
+  final List<Map<String, dynamic>> budgets;
   final List<http.Request> requests = <http.Request>[];
   final String expectedToken;
 
@@ -41,6 +50,9 @@ class FakeApi {
       'destinations' => destinations,
       'categories' => categories,
       'cities' => cities,
+      'packing_lists' => packingLists,
+      'expenses' => expenses,
+      'budgets' => budgets,
       _ => null,
     };
     if (collection == null) {
@@ -186,6 +198,40 @@ class FakeApi {
     return <Map<String, dynamic>>[
       <String, dynamic>{'id': 1, 'name': 'Badung', 'province': 'Bali'},
       <String, dynamic>{'id': 2, 'name': 'Magelang', 'province': 'Jawa Tengah'},
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedPackingLists() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'item_name': 'Paspor',
+        'quantity': 1,
+        'is_packed': true,
+      },
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedExpenses() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'title': 'Tiket pesawat',
+        'category': 'Transportasi',
+        'amount': 850000,
+        'date': '2026-12-20',
+      },
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedBudgets() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'title': 'Transportasi',
+        'limit_amount': 2000000,
+        'category': 'Transportasi',
+      },
     ];
   }
 }

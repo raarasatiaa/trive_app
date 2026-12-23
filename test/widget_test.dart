@@ -91,7 +91,10 @@ void main() {
 
         await tester.tap(find.text('Budget'));
         await tester.pumpAndSettle();
-        expect(find.text('Atur budget'), findsOneWidget);
+        expect(find.text('Persiapan & Pengeluaran'), findsOneWidget);
+        expect(find.text('Tiket pesawat'), findsOneWidget);
+        expect(find.text('Packing list'), findsOneWidget);
+        expect(find.text('Budget'), findsWidgets);
 
         await tester.tap(find.text('Profile'));
         await tester.pumpAndSettle();

@@ -14,6 +14,9 @@ class DemoStore {
   static List<Map<String, dynamic>>? _destinations;
   static List<Map<String, dynamic>>? _categories;
   static List<Map<String, dynamic>>? _cities;
+  static List<Map<String, dynamic>>? _packingLists;
+  static List<Map<String, dynamic>>? _expenses;
+  static List<Map<String, dynamic>>? _budgets;
   static int _nextId = 100;
 
   /// Menghapus cache memori, dipakai di pengujian.
@@ -21,6 +24,9 @@ class DemoStore {
     _destinations = null;
     _categories = null;
     _cities = null;
+    _packingLists = null;
+    _expenses = null;
+    _budgets = null;
     _nextId = 100;
   }
 
@@ -108,6 +114,93 @@ class DemoStore {
     await _save();
   }
 
+  static Future<List<Map<String, dynamic>>> getPackingLists() async {
+    await _ensureLoaded();
+    return _packingLists!.map(_copy).toList();
+  }
+
+  static Future<Map<String, dynamic>> getPackingList(int id) async {
+    await _ensureLoaded();
+    return _find(_packingLists!, id, 'Item packing list');
+  }
+
+  static Future<void> createPackingList(Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _packingLists!.add(<String, dynamic>{...data, 'id': _nextId++});
+    await _save();
+  }
+
+  static Future<void> updatePackingList(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
+    await _ensureLoaded();
+    _replace(_packingLists!, id, data, 'Item packing list');
+    await _save();
+  }
+
+  static Future<void> deletePackingList(int id) async {
+    await _ensureLoaded();
+    _remove(_packingLists!, id, 'Item packing list');
+    await _save();
+  }
+
+  static Future<List<Map<String, dynamic>>> getExpenses() async {
+    await _ensureLoaded();
+    return _expenses!.map(_copy).toList();
+  }
+
+  static Future<Map<String, dynamic>> getExpense(int id) async {
+    await _ensureLoaded();
+    return _find(_expenses!, id, 'Pengeluaran');
+  }
+
+  static Future<void> createExpense(Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _expenses!.add(<String, dynamic>{...data, 'id': _nextId++});
+    await _save();
+  }
+
+  static Future<void> updateExpense(int id, Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _replace(_expenses!, id, data, 'Pengeluaran');
+    await _save();
+  }
+
+  static Future<void> deleteExpense(int id) async {
+    await _ensureLoaded();
+    _remove(_expenses!, id, 'Pengeluaran');
+    await _save();
+  }
+
+  static Future<List<Map<String, dynamic>>> getBudgets() async {
+    await _ensureLoaded();
+    return _budgets!.map(_copy).toList();
+  }
+
+  static Future<Map<String, dynamic>> getBudget(int id) async {
+    await _ensureLoaded();
+    return _find(_budgets!, id, 'Budget');
+  }
+
+  static Future<void> createBudget(Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _budgets!.add(<String, dynamic>{...data, 'id': _nextId++});
+    await _save();
+  }
+
+  static Future<void> updateBudget(int id, Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _replace(_budgets!, id, data, 'Budget');
+    await _save();
+  }
+
+  static Future<void> deleteBudget(int id) async {
+    await _ensureLoaded();
+    _remove(_budgets!, id, 'Budget');
+    await _save();
+  }
+
   static Future<void> _ensureLoaded() async {
     if (_destinations != null) {
       return;
@@ -121,6 +214,15 @@ class DemoStore {
           _destinations = _readList(decoded['destinations']);
           _categories = _readList(decoded['categories']);
           _cities = _readList(decoded['cities']);
+          _packingLists = decoded.containsKey('packing_lists')
+              ? _readList(decoded['packing_lists'])
+              : _seedPackingLists();
+          _expenses = decoded.containsKey('expenses')
+              ? _readList(decoded['expenses'])
+              : _seedExpenses();
+          _budgets = decoded.containsKey('budgets')
+              ? _readList(decoded['budgets'])
+              : _seedBudgets();
           final Object? nextId = decoded['next_id'];
           _nextId = nextId is int ? nextId : 100;
           return;
@@ -132,6 +234,9 @@ class DemoStore {
     _destinations = _seedDestinations();
     _categories = _seedCategories();
     _cities = _seedCities();
+    _packingLists = _seedPackingLists();
+    _expenses = _seedExpenses();
+    _budgets = _seedBudgets();
     _nextId = 100;
   }
 
@@ -144,6 +249,9 @@ class DemoStore {
           'destinations': _destinations,
           'categories': _categories,
           'cities': _cities,
+          'packing_lists': _packingLists,
+          'expenses': _expenses,
+          'budgets': _budgets,
           'next_id': _nextId,
         }),
       );
@@ -268,6 +376,59 @@ class DemoStore {
       <String, dynamic>{'id': 1, 'name': 'Badung', 'province': 'Bali'},
       <String, dynamic>{'id': 2, 'name': 'Magelang', 'province': 'Jawa Tengah'},
       <String, dynamic>{'id': 3, 'name': 'Samosir', 'province': 'Sumatera Utara'},
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedPackingLists() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'item_name': 'Paspor',
+        'quantity': 1,
+        'is_packed': true,
+      },
+      <String, dynamic>{
+        'id': 2,
+        'item_name': 'Kaos',
+        'quantity': 3,
+        'is_packed': false,
+      },
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedExpenses() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'title': 'Tiket pesawat',
+        'category': 'Transportasi',
+        'amount': 850000,
+        'date': '2026-12-20',
+      },
+      <String, dynamic>{
+        'id': 2,
+        'title': 'Makan siang',
+        'category': 'Makanan',
+        'amount': 75000,
+        'date': '2026-12-21',
+      },
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedBudgets() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'title': 'Transportasi',
+        'limit_amount': 2000000,
+        'category': 'Transportasi',
+      },
+      <String, dynamic>{
+        'id': 2,
+        'title': 'Konsumsi',
+        'limit_amount': 750000,
+        'category': 'Makanan',
+      },
     ];
   }
 }
