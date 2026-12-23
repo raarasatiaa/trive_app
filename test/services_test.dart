@@ -7,12 +7,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trive_app/models/category.dart';
 import 'package:trive_app/models/city.dart';
 import 'package:trive_app/models/destination.dart';
+import 'package:trive_app/models/budget.dart';
+import 'package:trive_app/models/expense.dart';
+import 'package:trive_app/models/packing_item.dart';
 import 'package:trive_app/services/api_exception.dart';
+import 'package:trive_app/services/budget_service.dart';
 import 'package:trive_app/services/category_service.dart';
 import 'package:trive_app/services/city_service.dart';
 import 'package:trive_app/services/auth_service.dart';
 import 'package:trive_app/services/demo_store.dart';
 import 'package:trive_app/services/destination_service.dart';
+import 'package:trive_app/services/expense_service.dart';
+import 'package:trive_app/services/packing_list_service.dart';
 import 'package:trive_app/utils/constants.dart';
 
 import 'fake_api.dart';
@@ -238,6 +244,123 @@ void main() {
   );
 
   test(
+    'resource perjalanan menjalankan CRUD dan mengirim Bearer token',
+    () async {
+      final FakeApi fake = FakeApi();
+
+      await http.runWithClient(() async {
+        final List<PackingItem> packingLists =
+            await PackingListService.getPackingLists();
+        expect(packingLists.single.itemName, 'Paspor');
+        expect(packingLists.single.isPacked, isTrue);
+        expect((await PackingListService.getPackingList(1)).quantity, 1);
+        await PackingListService.createPackingList(
+          const PackingItem(
+            id: 0,
+            itemName: 'Adaptor',
+            quantity: 2,
+            isPacked: false,
+          ),
+        );
+        final PackingItem packing =
+            (await PackingListService.getPackingLists()).last;
+        await PackingListService.updatePackingList(
+          PackingItem(
+            id: packing.id,
+            itemName: 'Adaptor universal',
+            quantity: 1,
+            isPacked: true,
+          ),
+        );
+        expect(
+          (await PackingListService.getPackingList(packing.id)).isPacked,
+          isTrue,
+        );
+        await PackingListService.deletePackingList(packing.id);
+        expect(
+          fake.packingLists.any(
+            (Map<String, dynamic> item) => item['id'] == packing.id,
+          ),
+          isFalse,
+        );
+
+        final List<Expense> expenses = await ExpenseService.getExpenses();
+        expect(expenses.single.amount, 850000);
+        expect((await ExpenseService.getExpense(1)).date, '2026-12-20');
+        await ExpenseService.createExpense(
+          const Expense(
+            id: 0,
+            title: 'Hotel',
+            category: 'Akomodasi',
+            amount: 1250000,
+            date: '2026-12-22',
+          ),
+        );
+        final Expense expense = (await ExpenseService.getExpenses()).last;
+        await ExpenseService.updateExpense(
+          Expense(
+            id: expense.id,
+            title: 'Hotel dua malam',
+            category: expense.category,
+            amount: expense.amount,
+            date: expense.date,
+          ),
+        );
+        expect(
+          (await ExpenseService.getExpense(expense.id)).title,
+          'Hotel dua malam',
+        );
+        await ExpenseService.deleteExpense(expense.id);
+
+        final List<Budget> budgets = await BudgetService.getBudgets();
+        expect(budgets.single.limitAmount, 2000000);
+        expect((await BudgetService.getBudget(1)).category, 'Transportasi');
+        await BudgetService.createBudget(
+          const Budget(
+            id: 0,
+            title: 'Makanan',
+            limitAmount: 500000,
+            category: 'Konsumsi',
+          ),
+        );
+        final Budget budget = (await BudgetService.getBudgets()).last;
+        await BudgetService.updateBudget(
+          Budget(
+            id: budget.id,
+            title: 'Konsumsi harian',
+            limitAmount: 600000,
+            category: budget.category,
+          ),
+        );
+        expect((await BudgetService.getBudget(budget.id)).limitAmount, 600000);
+        await BudgetService.deleteBudget(budget.id);
+
+        expect(
+          fake.requests.every(
+            (http.Request request) =>
+                request.headers['authorization'] == 'Bearer mock-token',
+          ),
+          isTrue,
+        );
+        for (final String resource in <String>[
+          'packing_lists',
+          'expenses',
+          'budgets',
+        ]) {
+          expect(
+            fake.requests.any(
+              (http.Request request) =>
+                  request.method == 'POST' &&
+                  request.url.path == '/api/$resource',
+            ),
+            isTrue,
+          );
+        }
+      }, () => fake.client);
+    },
+  );
+
+  test(
     'service melempar ApiException dengan pesan error dari server',
     () async {
       final MockClient errorClient = MockClient((http.Request request) async {
@@ -340,5 +463,56 @@ void main() {
       ),
       isFalse,
     );
+
+    await ExpenseService.createExpense(
+      const Expense(
+        id: 0,
+        title: 'Kopi',
+        category: 'Konsumsi',
+        amount: 25000,
+        date: '2026-12-23',
+      ),
+    );
+    final Expense demoExpense = (await ExpenseService.getExpenses()).last;
+    expect(demoExpense.title, 'Kopi');
+    await ExpenseService.updateExpense(
+      Expense(
+        id: demoExpense.id,
+        title: 'Sarapan',
+        category: demoExpense.category,
+        amount: demoExpense.amount,
+        date: demoExpense.date,
+      ),
+    );
+    expect((await ExpenseService.getExpense(demoExpense.id)).title, 'Sarapan');
+    await ExpenseService.deleteExpense(demoExpense.id);
+
+    await PackingListService.createPackingList(
+      const PackingItem(
+        id: 0,
+        itemName: 'Kamera',
+        quantity: 1,
+        isPacked: false,
+      ),
+    );
+    final PackingItem demoPackingItem =
+        (await PackingListService.getPackingLists()).last;
+    expect(
+      (await PackingListService.getPackingList(demoPackingItem.id)).itemName,
+      'Kamera',
+    );
+    await PackingListService.deletePackingList(demoPackingItem.id);
+
+    await BudgetService.createBudget(
+      const Budget(
+        id: 0,
+        title: 'Belanja',
+        limitAmount: 300000,
+        category: 'Oleh-oleh',
+      ),
+    );
+    final Budget demoBudget = (await BudgetService.getBudgets()).last;
+    expect((await BudgetService.getBudget(demoBudget.id)).limitAmount, 300000);
+    await BudgetService.deleteBudget(demoBudget.id);
   });
 }

@@ -7,7 +7,7 @@ class AppConstants {
   /// Alamat dasar REST API. Ganti dengan URL backend saat tersedia.
   static const String baseUrl = 'https://api.example.com/api';
 
-  /// Mode demo: login dan data katalog memakai penyimpanan lokal.
+  /// Mode demo: login, katalog, dan data perjalanan memakai penyimpanan lokal.
   /// Ubah ke `false` saat backend asli sudah tersedia.
   static bool useDemoMode = true;
 
@@ -33,6 +33,9 @@ class AppConstants {
   static const String destinationsEndpoint = '$baseUrl/destinations';
   static const String categoriesEndpoint = '$baseUrl/categories';
   static const String citiesEndpoint = '$baseUrl/cities';
+  static const String packingListsEndpoint = '$baseUrl/packing_lists';
+  static const String expensesEndpoint = '$baseUrl/expenses';
+  static const String budgetsEndpoint = '$baseUrl/budgets';
 }
 
 /// Palet warna minimalis modern untuk tema Trive.
