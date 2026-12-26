@@ -36,6 +36,11 @@ class AppConstants {
   static const String packingListsEndpoint = '$baseUrl/packing_lists';
   static const String expensesEndpoint = '$baseUrl/expenses';
   static const String budgetsEndpoint = '$baseUrl/budgets';
+
+  /// Endpoint pengalaman dan informasi (Anggota 4).
+  static const String reviewsEndpoint = '$baseUrl/reviews';
+  static const String bucketListsEndpoint = '$baseUrl/bucket_lists';
+  static const String travelTipsEndpoint = '$baseUrl/travel_tips';
 }
 
 /// Palet warna minimalis modern untuk tema Trive.

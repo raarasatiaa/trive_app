@@ -17,6 +17,9 @@ class DemoStore {
   static List<Map<String, dynamic>>? _packingLists;
   static List<Map<String, dynamic>>? _expenses;
   static List<Map<String, dynamic>>? _budgets;
+  static List<Map<String, dynamic>>? _reviews;
+  static List<Map<String, dynamic>>? _bucketLists;
+  static List<Map<String, dynamic>>? _travelTips;
   static int _nextId = 100;
 
   /// Menghapus cache memori, dipakai di pengujian.
@@ -27,6 +30,9 @@ class DemoStore {
     _packingLists = null;
     _expenses = null;
     _budgets = null;
+    _reviews = null;
+    _bucketLists = null;
+    _travelTips = null;
     _nextId = 100;
   }
 
@@ -201,6 +207,96 @@ class DemoStore {
     await _save();
   }
 
+  static Future<List<Map<String, dynamic>>> getReviews() async {
+    await _ensureLoaded();
+    return _reviews!.map(_copy).toList();
+  }
+
+  static Future<Map<String, dynamic>> getReview(int id) async {
+    await _ensureLoaded();
+    return _find(_reviews!, id, 'Review');
+  }
+
+  static Future<void> createReview(Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _reviews!.add(<String, dynamic>{...data, 'id': _nextId++});
+    await _save();
+  }
+
+  static Future<void> updateReview(int id, Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _replace(_reviews!, id, data, 'Review');
+    await _save();
+  }
+
+  static Future<void> deleteReview(int id) async {
+    await _ensureLoaded();
+    _remove(_reviews!, id, 'Review');
+    await _save();
+  }
+
+  static Future<List<Map<String, dynamic>>> getBucketLists() async {
+    await _ensureLoaded();
+    return _bucketLists!.map(_copy).toList();
+  }
+
+  static Future<Map<String, dynamic>> getBucketList(int id) async {
+    await _ensureLoaded();
+    return _find(_bucketLists!, id, 'Bucket list');
+  }
+
+  static Future<void> createBucketList(Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _bucketLists!.add(<String, dynamic>{...data, 'id': _nextId++});
+    await _save();
+  }
+
+  static Future<void> updateBucketList(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
+    await _ensureLoaded();
+    _replace(_bucketLists!, id, data, 'Bucket list');
+    await _save();
+  }
+
+  static Future<void> deleteBucketList(int id) async {
+    await _ensureLoaded();
+    _remove(_bucketLists!, id, 'Bucket list');
+    await _save();
+  }
+
+  static Future<List<Map<String, dynamic>>> getTravelTips() async {
+    await _ensureLoaded();
+    return _travelTips!.map(_copy).toList();
+  }
+
+  static Future<Map<String, dynamic>> getTravelTip(int id) async {
+    await _ensureLoaded();
+    return _find(_travelTips!, id, 'Tips perjalanan');
+  }
+
+  static Future<void> createTravelTip(Map<String, dynamic> data) async {
+    await _ensureLoaded();
+    _travelTips!.add(<String, dynamic>{...data, 'id': _nextId++});
+    await _save();
+  }
+
+  static Future<void> updateTravelTip(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
+    await _ensureLoaded();
+    _replace(_travelTips!, id, data, 'Tips perjalanan');
+    await _save();
+  }
+
+  static Future<void> deleteTravelTip(int id) async {
+    await _ensureLoaded();
+    _remove(_travelTips!, id, 'Tips perjalanan');
+    await _save();
+  }
+
   static Future<void> _ensureLoaded() async {
     if (_destinations != null) {
       return;
@@ -223,6 +319,15 @@ class DemoStore {
           _budgets = decoded.containsKey('budgets')
               ? _readList(decoded['budgets'])
               : _seedBudgets();
+          _reviews = decoded.containsKey('reviews')
+              ? _readList(decoded['reviews'])
+              : _seedReviews();
+          _bucketLists = decoded.containsKey('bucket_lists')
+              ? _readList(decoded['bucket_lists'])
+              : _seedBucketLists();
+          _travelTips = decoded.containsKey('travel_tips')
+              ? _readList(decoded['travel_tips'])
+              : _seedTravelTips();
           final Object? nextId = decoded['next_id'];
           _nextId = nextId is int ? nextId : 100;
           return;
@@ -237,6 +342,9 @@ class DemoStore {
     _packingLists = _seedPackingLists();
     _expenses = _seedExpenses();
     _budgets = _seedBudgets();
+    _reviews = _seedReviews();
+    _bucketLists = _seedBucketLists();
+    _travelTips = _seedTravelTips();
     _nextId = 100;
   }
 
@@ -252,6 +360,9 @@ class DemoStore {
           'packing_lists': _packingLists,
           'expenses': _expenses,
           'budgets': _budgets,
+          'reviews': _reviews,
+          'bucket_lists': _bucketLists,
+          'travel_tips': _travelTips,
           'next_id': _nextId,
         }),
       );
@@ -428,6 +539,57 @@ class DemoStore {
         'title': 'Konsumsi',
         'limit_amount': 750000,
         'category': 'Makanan',
+      },
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedReviews() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'destination_name': 'Pantai Kuta',
+        'rating': 5,
+        'comment': 'Pantai bersih dengan sunset yang indah.',
+      },
+      <String, dynamic>{
+        'id': 2,
+        'destination_name': 'Candi Borobudur',
+        'rating': 4,
+        'comment': 'Bangunan bersejarah yang sangat mengesankan.',
+      },
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedBucketLists() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'place_name': 'Danau Toba',
+        'target_date': '2027-06-15',
+        'notes': 'Sewa perahu dan menginap di Pulau Samosir.',
+      },
+      <String, dynamic>{
+        'id': 2,
+        'place_name': 'Raja Ampat',
+        'target_date': '2027-12-10',
+        'notes': 'Coba snorkeling di sekitar Pulau Wayag.',
+      },
+    ];
+  }
+
+  static List<Map<String, dynamic>> _seedTravelTips() {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 1,
+        'title': 'Pesan tiket lebih awal',
+        'category': 'Transportasi',
+        'content': 'Pesan tiket pesawat dan penginapan jauh hari agar harga lebih murah.',
+      },
+      <String, dynamic>{
+        'id': 2,
+        'title': 'Bawa uang tunai secukupnya',
+        'category': 'Keuangan',
+        'content': 'Siapkan uang tunai untuk warung lokal dan parkir yang belum menerima kartu.',
       },
     ];
   }
