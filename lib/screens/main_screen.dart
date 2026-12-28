@@ -6,6 +6,7 @@ import '../utils/constants.dart';
 import 'budget_screen.dart';
 import 'explore_screen.dart';
 import 'profile_screen.dart';
+import 'trip_screen.dart';
 
 /// Layar utama dengan empat tab: Explore, Trip, Budget, dan Profile.
 class MainScreen extends StatefulWidget {
@@ -56,20 +57,27 @@ class _MainScreenState extends State<MainScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColors.surface,
         titleSpacing: 20,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
         title: Row(
           children: <Widget>[
             Container(
-              width: 34,
-              height: 34,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                gradient: const LinearGradient(
+                  colors: <Color>[AppColors.primary, AppColors.primaryDark],
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.travel_explore_rounded,
                 size: 20,
-                color: AppColors.primary,
+                color: AppColors.surface,
               ),
             ),
             const SizedBox(width: 10),
@@ -85,19 +93,39 @@ class _MainScreenState extends State<MainScreen> {
                 ),
               ),
             ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: const Text(
+                'Trive Travel',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryDark,
+                ),
+              ),
+            ),
           ],
         ),
       ),
       body: SafeArea(
         top: false,
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: <Widget>[
-            const ExploreScreen(),
-            _PlaceholderTab(tab: _tabs[1]),
-            const BudgetScreen(),
-            const ProfileScreen(),
-          ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1120),
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: const <Widget>[
+                ExploreScreen(),
+                TripScreen(),
+                BudgetScreen(),
+                ProfileScreen(),
+              ],
+            ),
+          ),
         ),
       ),
       bottomNavigationBar: BottomNavigationBar(
@@ -156,72 +184,85 @@ class _PlaceholderTab extends StatelessWidget {
             constraints: BoxConstraints(minHeight: minHeight),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primarySoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        tab.activeIcon,
-                        size: 40,
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      tab.title,
-                      textAlign: TextAlign.center,
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      tab.description,
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            Icons.construction_rounded,
-                            size: 16,
-                            color: AppColors.textSecondary,
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Container(
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: <Color>[
+                              AppColors.primarySoft,
+                              AppColors.primary.withValues(alpha: 0.16),
+                            ],
                           ),
-                          SizedBox(width: 6),
-                          Text(
-                            'Segera hadir',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          tab.activeIcon,
+                          size: 40,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text(
+                        tab.title,
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        tab.description,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.construction_rounded,
+                              size: 16,
+                              color: AppColors.primaryDark,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 6),
+                            Text(
+                              'Segera hadir',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primaryDark,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

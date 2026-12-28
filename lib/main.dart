@@ -14,7 +14,7 @@ class TriveApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Trive',
+      title: 'Trive — Travel & Trip Planner',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

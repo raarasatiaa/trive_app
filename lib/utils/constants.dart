@@ -43,17 +43,23 @@ class AppConstants {
   static const String travelTipsEndpoint = '$baseUrl/travel_tips';
 }
 
-/// Palet warna minimalis modern untuk tema Trive.
+/// Palet warna modern untuk tema Trive Travel.
 class AppColors {
   AppColors._();
 
   static const Color primary = Color(0xFF0F766E);
   static const Color primaryDark = Color(0xFF115E59);
+  static const Color primaryLight = Color(0xFF14B8A6);
   static const Color primarySoft = Color(0xFFCCFBF1);
-  static const Color background = Color(0xFFF8FAF9);
+  static const Color accent = Color(0xFFF59E0B);
+  static const Color accentSoft = Color(0xFFFEF3C7);
+  static const Color background = Color(0xFFF4F7F6);
   static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceMuted = Color(0xFFF1F5F9);
   static const Color textPrimary = Color(0xFF0F172A);
   static const Color textSecondary = Color(0xFF64748B);
   static const Color border = Color(0xFFE2E8F0);
+  static const Color success = Color(0xFF16A34A);
+  static const Color successSoft = Color(0xFFDCFCE7);
   static const Color error = Color(0xFFDC2626);
 }

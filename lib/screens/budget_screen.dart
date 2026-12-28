@@ -209,41 +209,158 @@ class _ResourceListState extends State<_ResourceList>
       onRefresh: () => _load(showLoader: false),
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
-        itemCount: _items.length,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
+        itemCount: _items.length + 1,
         separatorBuilder: (BuildContext context, int index) =>
             const SizedBox(height: 10),
         itemBuilder: (BuildContext context, int index) {
-          final Object item = _items[index];
+          if (index == 0) {
+            return _ResourceSummaryBanner(
+              resource: widget.resource,
+              items: _items,
+            );
+          }
+          final Object item = _items[index - 1];
+          final bool isPacked = item is PackingItem && item.isPacked;
+
           return Card(
             margin: EdgeInsets.zero,
             elevation: 0,
             color: AppColors.surface,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               side: const BorderSide(color: AppColors.border),
             ),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
-                vertical: 8,
+                vertical: 10,
               ),
-              leading: CircleAvatar(
-                backgroundColor: AppColors.primarySoft,
-                foregroundColor: AppColors.primaryDark,
-                child: Icon(widget.resource.icon),
+              leading: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isPacked
+                      ? AppColors.successSoft
+                      : AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  isPacked ? Icons.check_circle_rounded : widget.resource.icon,
+                  color: isPacked ? AppColors.success : AppColors.primaryDark,
+                ),
               ),
               title: Text(
                 _itemTitle(item),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
-              subtitle: Text(_itemSubtitle(item)),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  _itemSubtitle(item),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSecondary,
+              ),
               onTap: () => _openDetail(item),
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _ResourceSummaryBanner extends StatelessWidget {
+  const _ResourceSummaryBanner({required this.resource, required this.items});
+
+  final TravelResource resource;
+  final List<Object> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    String label = '';
+    String value = '';
+    double? progress;
+
+    switch (resource) {
+      case TravelResource.expenses:
+        final num total = items.whereType<Expense>().fold<num>(
+          0,
+          (num sum, Expense e) => sum + e.amount,
+        );
+        label = 'Total pengeluaran (${items.length} catatan)';
+        value = formatRupiah(total);
+      case TravelResource.packingLists:
+        final List<PackingItem> list = items.whereType<PackingItem>().toList();
+        final int packed = list.where((PackingItem i) => i.isPacked).length;
+        label = 'Progress packing list';
+        value = '$packed dari ${list.length} item siap';
+        progress = list.isEmpty ? 0 : packed / list.length;
+      case TravelResource.budgets:
+        final num total = items.whereType<Budget>().fold<num>(
+          0,
+          (num sum, Budget b) => sum + b.limitAmount,
+        );
+        label = 'Total anggaran (${items.length} pos)';
+        value = formatRupiah(total);
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[AppColors.primaryDark, AppColors.primary],
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            label,
+            style: textTheme.labelMedium?.copyWith(
+              color: AppColors.surface.withValues(alpha: 0.88),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: textTheme.titleLarge?.copyWith(
+              color: AppColors.surface,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (progress != null) ...<Widget>[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 7,
+                backgroundColor: AppColors.surface.withValues(alpha: 0.25),
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AppColors.surface,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -20,6 +20,8 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   List<Destination> _destinations = <Destination>[];
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   bool _isLoading = true;
   String? _error;
 
@@ -27,6 +29,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void initState() {
     super.initState();
     _loadDestinations(showLoader: false);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadDestinations({bool showLoader = true}) async {
@@ -195,6 +203,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
       );
     }
 
+    final String query = _searchQuery.trim().toLowerCase();
+    final List<Destination> filteredDestinations = query.isEmpty
+        ? _destinations
+        : _destinations.where((Destination d) {
+            return d.name.toLowerCase().contains(query) ||
+                d.location.toLowerCase().contains(query) ||
+                d.description.toLowerCase().contains(query);
+          }).toList();
+
     return RefreshIndicator(
       onRefresh: () => _loadDestinations(showLoader: false),
       child: LayoutBuilder(
@@ -203,25 +220,195 @@ class _ExploreScreenState extends State<ExploreScreen> {
           final double extraHeight =
               44.0 * (textScale - 1.0).clamp(0.0, 2.5).toDouble();
 
-          return GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          return CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: _destinations.length,
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 220,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              mainAxisExtent: 240 + extraHeight,
-            ),
-            itemBuilder: (BuildContext context, int index) {
-              final Destination destination = _destinations[index];
-              return _DestinationCard(
-                destination: destination,
-                onTap: () => _openDestination(destination),
-              );
-            },
+            slivers: <Widget>[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: _ExploreHeroBanner(
+                    totalCount: _destinations.length,
+                    searchController: _searchController,
+                    searchQuery: _searchQuery,
+                    onSearchChanged: (String value) {
+                      setState(() {
+                        _searchQuery = value;
+                      });
+                    },
+                  ),
+                ),
+              ),
+              if (filteredDestinations.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(24, 24, 24, 32),
+                    child: Center(
+                      child: AppEmptyView(
+                        icon: Icons.search_off_rounded,
+                        title: 'Destinasi tidak ditemukan',
+                        message:
+                            'Coba kata kunci lain untuk menemukan destinasi di Trive.',
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  sliver: SliverGrid(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 250,
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 14,
+                      mainAxisExtent: 248 + extraHeight,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (BuildContext context, int index) {
+                        final Destination destination =
+                            filteredDestinations[index];
+                        return _DestinationCard(
+                          destination: destination,
+                          onTap: () => _openDestination(destination),
+                        );
+                      },
+                      childCount: filteredDestinations.length,
+                    ),
+                  ),
+                ),
+            ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _ExploreHeroBanner extends StatelessWidget {
+  const _ExploreHeroBanner({
+    required this.totalCount,
+    required this.searchController,
+    required this.searchQuery,
+    required this.onSearchChanged,
+  });
+
+  final int totalCount;
+  final TextEditingController searchController;
+  final String searchQuery;
+  final ValueChanged<String> onSearchChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[AppColors.primaryDark, AppColors.primary],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.16),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Mau liburan ke mana?',
+                  style: textTheme.titleMedium?.copyWith(
+                    color: AppColors.surface,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '$totalCount destinasi',
+                  style: const TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Temukan dan pesan tiket destinasi wisata favoritmu di Trive.',
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.surface.withValues(alpha: 0.9),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: searchController,
+            onChanged: onSearchChanged,
+            style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.surface,
+              hintText: 'Cari destinasi atau kota...',
+              hintStyle: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary.withValues(alpha: 0.8),
+              ),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                size: 20,
+                color: AppColors.primary,
+              ),
+              suffixIcon: searchQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      onPressed: () {
+                        searchController.clear();
+                        onSearchChanged('');
+                      },
+                    ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(
+                  color: AppColors.primarySoft,
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -243,15 +430,20 @@ class _DestinationCard extends StatelessWidget {
         ? 'Lokasi belum diisi'
         : destination.location;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: AppColors.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.border),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -278,9 +470,9 @@ class _DestinationCard extends StatelessWidget {
                   Row(
                     children: <Widget>[
                       const Icon(
-                        Icons.location_on_outlined,
+                        Icons.location_on_rounded,
                         size: 14,
-                        color: AppColors.textSecondary,
+                        color: AppColors.primary,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -295,14 +487,25 @@ class _DestinationCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 7),
-                  Text(
-                    formatRupiah(destination.ticketPrice),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryDark,
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      formatRupiah(destination.ticketPrice),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelLarge?.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryDark,
+                      ),
                     ),
                   ),
                 ],
@@ -322,12 +525,18 @@ class _DestinationImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Widget fallback = ColoredBox(
-      color: AppColors.primarySoft,
+    const Widget fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[AppColors.primarySoft, Color(0xFF99F6E4)],
+        ),
+      ),
       child: Center(
         child: Icon(
-          Icons.image_outlined,
-          size: 36,
+          Icons.landscape_rounded,
+          size: 40,
           color: AppColors.primaryDark,
         ),
       ),

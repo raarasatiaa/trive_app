@@ -1,11 +1,11 @@
 {
-    "name": "trive_app",
-    "short_name": "trive_app",
+    "name": "Trive — Aplikasi Pemesanan Travel",
+    "short_name": "Trive",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F766E",
+    "theme_color": "#0F766E",
+    "description": "Trive adalah aplikasi pemesanan travel untuk berpergian, eksplorasi destinasi, dan manajemen anggaran perjalanan.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
